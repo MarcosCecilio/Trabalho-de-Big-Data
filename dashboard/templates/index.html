@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard NF-e Goiás - Estácio de Sá</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Cabeçalho -->
+        <header class="header">
+            <div class="header-content">
+                <h1>Dashboard de Análise de Notas Fiscais Eletrônicas</h1>
+                <h2>Estado de Goiás</h2>
+                <p class="subtitle">Disciplina: Tópicos de Big Data em Python | Estácio de Sá de Goiás</p>
+            </div>
+        </header>
+
+        <!-- Cards de Estatísticas -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon blue">📊</div>
+                <div class="stat-content">
+                    <h3>Total de Notas</h3>
+                    <p class="stat-value">{{ stats.total_notas }}</p>
+                    <p class="stat-label">Registros analisados</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">✓</div>
+                <div class="stat-content">
+                    <h3>Taxa de Autorização</h3>
+                    <p class="stat-value">{{ stats.taxa_autorizacao }}</p>
+                    <p class="stat-label">{{ stats.notas_autorizadas }} autorizadas</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon purple">💰</div>
+                <div class="stat-content">
+                    <h3>Valor Total</h3>
+                    <p class="stat-value">{{ stats.valor_total }}</p>
+                    <p class="stat-label">Média: {{ stats.valor_medio }}</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon orange">🏛️</div>
+                <div class="stat-content">
+                    <h3>ICMS Total</h3>
+                    <p class="stat-value">{{ stats.icms_total }}</p>
+                    <p class="stat-label">Arrecadação estadual</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon red">📅</div>
+                <div class="stat-content">
+                    <h3>Período</h3>
+                    <p class="stat-value-small">{{ stats.periodo }}</p>
+                    <p class="stat-label">Período analisado</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon teal">🏢</div>
+                <div class="stat-content">
+                    <h3>Emitentes Únicos</h3>
+                    <p class="stat-value">{{ stats.emitentes_unicos }}</p>
+                    <p class="stat-label">Empresas cadastradas</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção de Gráficos -->
+        <section class="charts-section">
+            <!-- Gráfico 1 -->
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3>📈 Gráfico 1: Evolução das Vendas Mensais</h3>
+                    <button class="btn-reload" onclick="carregarGrafico1()">🔄 Recarregar</button>
+                </div>
+                <div class="chart-content" id="grafico1">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>Carregando gráfico...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráfico 2 -->
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3>🏆 Gráfico 2: Top 10 Emitentes</h3>
+                    <button class="btn-reload" onclick="carregarGrafico2()">🔄 Recarregar</button>
+                </div>
+                <div class="chart-content" id="grafico2">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>Carregando gráfico...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráfico 3 -->
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3>🗺️ Gráfico 3: Análise de ICMS e Distribuição</h3>
+                    <button class="btn-reload" onclick="carregarGrafico3()">🔄 Recarregar</button>
+                </div>
+                <div class="chart-content" id="grafico3">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>Carregando gráfico...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Rodapé -->
+        <footer class="footer">
+            <div class="footer-content">
+                <p><strong>Atividade Extensionista</strong></p>
+                <p>Disciplina: Tópicos de Big Data em Python</p>
+                <p>Instituição: Estácio de Sá de Goiás</p>
+                <p>Professor: Fabio Lopes Viera</p>
+                <p class="footer-note">
+                    Análise de 500.000 Notas Fiscais Eletrônicas do Estado de Goiás
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Função para carregar gráfico 1
+        async function carregarGrafico1() {
+            const container = document.getElementById('grafico1');
+            container.innerHTML = '<div class="loading"><div class="spinner"></div><p>Carregando gráfico...</p></div>';
+            
+            try {
+                const response = await fetch('/api/grafico1');
+                const data = await response.json();
+                
+                if (data.erro) {
+                    container.innerHTML = `<div class="error">Erro: ${data.erro}</div>`;
+                } else {
+                    container.innerHTML = `<img src="data:image/png;base64,${data.imagem}" alt="Gráfico 1" class="chart-image">`;
+                }
+            } catch (error) {
+                container.innerHTML = `<div class="error">Erro ao carregar gráfico: ${error.message}</div>`;
+            }
+        }
+
+        // Função para carregar gráfico 2
+        async function carregarGrafico2() {
+            const container = document.getElementById('grafico2');
+            container.innerHTML = '<div class="loading"><div class="spinner"></div><p>Carregando gráfico...</p></div>';
+            
+            try {
+                const response = await fetch('/api/grafico2');
+                const data = await response.json();
+                
+                if (data.erro) {
+                    container.innerHTML = `<div class="error">Erro: ${data.erro}</div>`;
+                } else {
+                    container.innerHTML = `<img src="data:image/png;base64,${data.imagem}" alt="Gráfico 2" class="chart-image">`;
+                }
+            } catch (error) {
+                container.innerHTML = `<div class="error">Erro ao carregar gráfico: ${error.message}</div>`;
+            }
+        }
+
+        // Função para carregar gráfico 3
+        async function carregarGrafico3() {
+            const container = document.getElementById('grafico3');
+            container.innerHTML = '<div class="loading"><div class="spinner"></div><p>Carregando gráfico...</p></div>';
+            
+            try {
+                const response = await fetch('/api/grafico3');
+                const data = await response.json();
+                
+                if (data.erro) {
+                    container.innerHTML = `<div class="error">Erro: ${data.erro}</div>`;
+                } else {
+                    container.innerHTML = `<img src="data:image/png;base64,${data.imagem}" alt="Gráfico 3" class="chart-image">`;
+                }
+            } catch (error) {
+                container.innerHTML = `<div class="error">Erro ao carregar gráfico: ${error.message}</div>`;
+            }
+        }
+
+        // Carrega todos os gráficos ao carregar a página
+        window.addEventListener('load', function() {
+            console.log('Carregando gráficos...');
+            setTimeout(() => {
+                carregarGrafico1();
+                setTimeout(() => carregarGrafico2(), 500);
+                setTimeout(() => carregarGrafico3(), 1000);
+            }, 500);
+        });
+    </script>
+</body>
+</html>
